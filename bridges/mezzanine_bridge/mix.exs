@@ -1,11 +1,7 @@
-unless Code.ensure_loaded?(DependencySources) do
-  Code.require_file("../../build_support/dependency_sources.exs", __DIR__)
-end
+if bootstrap = System.get_env("MIX_WORKSPACE_OPS_BOOTSTRAP"), do: Code.require_file(bootstrap)
 
 defmodule AppKitMezzanineBridge.MixProject do
   use Mix.Project
-
-  @repo_root Path.expand("../..", __DIR__)
 
   def project do
     [
@@ -59,41 +55,33 @@ defmodule AppKitMezzanineBridge.MixProject do
       {:app_kit_core, path: "../../core/app_kit_core"},
       {:app_kit_run_governance, path: "../../core/run_governance"},
       execution_plane_dep(),
-      DependencySources.dep(:ground_plane_contracts, @repo_root, override: true),
-      DependencySources.dep(:ground_plane_persistence_policy, @repo_root, override: true),
-      DependencySources.dep(:pristine, @repo_root, override: true),
-      DependencySources.dep(:jido_integration_contracts, @repo_root, override: true),
-      DependencySources.dep(:mezzanine_audit_engine, @repo_root),
-      DependencySources.dep(:mezzanine_execution_engine, @repo_root),
-      DependencySources.dep(:mezzanine_leasing, @repo_root),
-      DependencySources.dep(:mezzanine_m1_m2_runtime, @repo_root),
-      DependencySources.dep(:mezzanine_workflow_runtime, @repo_root),
-      DependencySources.dep(:mezzanine_operator_engine, @repo_root),
-      DependencySources.dep(:mezzanine_projection_engine, @repo_root),
-      DependencySources.dep(:mezzanine_source_engine, @repo_root),
-      DependencySources.dep(:mezzanine_decision_engine, @repo_root),
-      DependencySources.dep(:mezzanine_governed_effects, @repo_root),
-      DependencySources.dep(:mezzanine_evidence_engine, @repo_root),
-      DependencySources.dep(:mezzanine_archival_engine, @repo_root),
-      DependencySources.dep(:mezzanine_config_registry, @repo_root),
-      DependencySources.dep(:mezzanine_pack_model, @repo_root),
-      DependencySources.dep(:mezzanine_pack_compiler, @repo_root),
-      DependencySources.dep(:mezzanine_core, @repo_root),
-      DependencySources.dep(:mezzanine_integration_bridge, @repo_root),
-      DependencySources.dep(:citadel_authority_contract, @repo_root,
-        runtime: false,
-        override: true
+      workspace_dep({:ground_plane_contracts, "~> 0.1.0", override: true}),
+      workspace_dep({:ground_plane_persistence_policy, "~> 0.1.0", override: true}),
+      workspace_dep({:pristine, "~> 0.2.1", override: true}),
+      workspace_dep({:jido_integration_contracts, "~> 0.1.0", override: true}),
+      workspace_dep({:mezzanine_audit_engine, "~> 0.1.0"}),
+      workspace_dep({:mezzanine_execution_engine, "~> 0.1.0"}),
+      workspace_dep({:mezzanine_leasing, "~> 0.1.0"}),
+      workspace_dep({:mezzanine_m1_m2_runtime, "~> 0.1.0"}),
+      workspace_dep({:mezzanine_workflow_runtime, "~> 0.1.0"}),
+      workspace_dep({:mezzanine_operator_engine, "~> 0.1.0"}),
+      workspace_dep({:mezzanine_projection_engine, "~> 0.1.0"}),
+      workspace_dep({:mezzanine_source_engine, "~> 0.1.0"}),
+      workspace_dep({:mezzanine_decision_engine, "~> 0.1.0"}),
+      workspace_dep({:mezzanine_governed_effects, "~> 0.1.0"}),
+      workspace_dep({:mezzanine_evidence_engine, "~> 0.1.0"}),
+      workspace_dep({:mezzanine_archival_engine, "~> 0.1.0"}),
+      workspace_dep({:mezzanine_config_registry, "~> 0.1.0"}),
+      workspace_dep({:mezzanine_pack_model, "~> 0.1.0"}),
+      workspace_dep({:mezzanine_pack_compiler, "~> 0.1.0"}),
+      workspace_dep({:mezzanine_core, "~> 0.1.0"}),
+      workspace_dep({:mezzanine_integration_bridge, "~> 0.1.0"}),
+      workspace_dep({:citadel_authority_contract, "~> 0.1.0", runtime: false, override: true}),
+      workspace_dep(
+        {:jido_integration_v2_direct_runtime, "~> 0.1.0",
+         only: :test, runtime: false, override: true}
       ),
-      DependencySources.dep(:jido_integration_v2_direct_runtime, @repo_root,
-        only: :test,
-        runtime: false,
-        override: true
-      ),
-      DependencySources.dep(:aitrace, @repo_root,
-        only: :test,
-        runtime: false,
-        override: true
-      ),
+      workspace_dep({:aitrace, "~> 0.1.0", only: :test, runtime: false, override: true}),
       {:ash, "~> 3.24"},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
@@ -102,6 +90,12 @@ defmodule AppKitMezzanineBridge.MixProject do
   end
 
   defp execution_plane_dep do
-    DependencySources.dep(:execution_plane, @repo_root, override: true)
+    workspace_dep({:execution_plane, "~> 0.2.0", override: true})
+  end
+
+  defp workspace_dep(committed) do
+    if function_exported?(MixWorkspaceOpsBootstrap, :dep, 2),
+      do: apply(MixWorkspaceOpsBootstrap, :dep, [committed, __DIR__]),
+      else: committed
   end
 end

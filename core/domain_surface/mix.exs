@@ -1,11 +1,7 @@
-unless Code.ensure_loaded?(DependencySources) do
-  Code.require_file("../../build_support/dependency_sources.exs", __DIR__)
-end
+if bootstrap = System.get_env("MIX_WORKSPACE_OPS_BOOTSTRAP"), do: Code.require_file(bootstrap)
 
 defmodule AppKitDomainSurface.MixProject do
   use Mix.Project
-
-  @repo_root Path.expand("../..", __DIR__)
 
   def project do
     [
@@ -35,10 +31,16 @@ defmodule AppKitDomainSurface.MixProject do
       {:app_kit_domain_bridge, path: "../../bridges/domain_bridge"},
       {:app_kit_work_control, path: "../work_control"},
       {:app_kit_scope_objects, path: "../scope_objects"},
-      DependencySources.dep(:citadel_domain_surface, @repo_root),
+      workspace_dep({:citadel_domain_surface, "~> 0.1.0"}),
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
       {:ex_doc, "~> 0.40.1", only: :dev, runtime: false}
     ]
+  end
+
+  defp workspace_dep(committed) do
+    if function_exported?(MixWorkspaceOpsBootstrap, :dep, 2),
+      do: apply(MixWorkspaceOpsBootstrap, :dep, [committed, __DIR__]),
+      else: committed
   end
 end

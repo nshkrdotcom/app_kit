@@ -1,11 +1,7 @@
-unless Code.ensure_loaded?(DependencySources) do
-  Code.require_file("../../build_support/dependency_sources.exs", __DIR__)
-end
+if bootstrap = System.get_env("MIX_WORKSPACE_OPS_BOOTSTRAP"), do: Code.require_file(bootstrap)
 
 defmodule AppKit.ChassisBridge.MixProject do
   use Mix.Project
-
-  @repo_root Path.expand("../..", __DIR__)
 
   def project do
     [
@@ -32,12 +28,18 @@ defmodule AppKit.ChassisBridge.MixProject do
   defp deps do
     [
       {:app_kit_core, path: "../../core/app_kit_core"},
-      DependencySources.dep(:chassis_appkit_surface, @repo_root),
-      DependencySources.dep(:chassis_boundary, @repo_root),
-      DependencySources.dep(:chassis_releases, @repo_root),
+      workspace_dep({:chassis_appkit_surface, "~> 0.1.0"}),
+      workspace_dep({:chassis_boundary, "~> 0.1.0"}),
+      workspace_dep({:chassis_releases, "~> 0.1.0"}),
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
       {:ex_doc, "~> 0.40.1", only: :dev, runtime: false}
     ]
+  end
+
+  defp workspace_dep(committed) do
+    if function_exported?(MixWorkspaceOpsBootstrap, :dep, 2),
+      do: apply(MixWorkspaceOpsBootstrap, :dep, [committed, __DIR__]),
+      else: committed
   end
 end
