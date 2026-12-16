@@ -158,7 +158,7 @@ defmodule AppKit.WorkspaceTest do
           "web/operator_console/mix.exs",
           "examples/reference_host/mix.exs"
         ] do
-      refute String.contains?(File.read!(path), "/home/home/p/g/n/")
+      refute String.contains?(File.read!(path), "/home/")
     end
   end
 
