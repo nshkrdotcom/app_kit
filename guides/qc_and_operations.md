@@ -32,11 +32,7 @@ Credential material reaches lower providers through product commands,
 Mezzanine binding resolution, Citadel authority, and Jido Integration leases.
 
 If an AppKit-driven acceptance path invokes GitHub or Linear through a product
-command, run it by prefixing the command with:
-
-```bash
-~/scripts/with_bash_secrets
-```
+command, configure provider credentials first.
 
 ## Tenant, Observability, And Replay
 

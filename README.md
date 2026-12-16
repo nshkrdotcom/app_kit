@@ -158,7 +158,7 @@ A2A names.
 The dedicated Synapse conformance command is owned by StackLab:
 
 ```bash
-cd /home/home/p/g/n/stack_lab
+cd ../stack_lab
 MIX_ENV=test mix stack_lab.synapse.staged_live.v1 --json
 ```
 
@@ -385,8 +385,7 @@ Operational rules:
   commands should use product role refs and lower binding refs instead of
   provider-named authority.
 - AppKit does not own GitHub or Linear live credentials. Product or StackLab
-  live commands that reach those providers must be run through
-  `~/scripts/with_bash_secrets`.
+  live commands that reach those providers require provider credentials.
 - Local development uses `mix deps.get`, `mix ci`,
   `mix app_kit.schema_registry.verify`, and `mix app_kit.no_bypass` as
   described above.
@@ -396,18 +395,18 @@ Operational rules:
 
 ## Temporal developer environment
 
-Temporal runtime development is managed from `/home/home/p/g/n/mezzanine`
+Temporal runtime development is managed from `mezzanine`
 through the repo-owned `just` workflow. Do not start ad hoc Temporal processes
 or rely on the `temporal` CLI as the implementation runbook.
 
 ## Native Temporal development substrate
 
-Temporal runtime development is managed from `/home/home/p/g/n/mezzanine` through the repo-owned `just` workflow, not by manually starting ad hoc Temporal processes.
+Temporal runtime development is managed from `mezzanine` through the repo-owned `just` workflow, not by manually starting ad hoc Temporal processes.
 
 Use:
 
 ```bash
-cd /home/home/p/g/n/mezzanine
+cd ../mezzanine
 just dev-up
 just dev-status
 just dev-logs

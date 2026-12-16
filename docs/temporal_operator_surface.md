@@ -18,7 +18,7 @@ show the workflow acknowledgement/effect state.
 When AppKit work needs live workflow state, start the Mezzanine-owned substrate:
 
 ```bash
-cd /home/home/p/g/n/mezzanine
+cd ../mezzanine
 just dev-up
 just dev-status
 just temporal-ui
